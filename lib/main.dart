@@ -7,7 +7,7 @@ import 'controller/app_binding.dart';
 import 'firebase_options.dart';
 import 'services/push_service.dart';
 import 'utils/app_colors.dart';
-import 'view/screens/onboarding/onboarding_screen.dart';
+import 'view/screens/splash/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -57,7 +57,7 @@ class CareerMateApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const OnboardingScreen(),
+      home: const SplashScreen(),
     );
   }
 }

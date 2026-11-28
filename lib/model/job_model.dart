@@ -7,6 +7,7 @@ enum JobStatus {
   saved('Saved', 'Apply now'),
   applied('Applied', 'Mark as interview'),
   interviewing('Interview', 'Archive'),
+  hired('Hired', 'Archive'),
   archived('Archived', 'Restore');
 
   const JobStatus(this.label, this.actionLabel);
@@ -20,6 +21,7 @@ enum JobStatus {
     JobStatus.saved => JobStatus.applied,
     JobStatus.applied => JobStatus.interviewing,
     JobStatus.interviewing => JobStatus.archived,
+    JobStatus.hired => JobStatus.archived,
     JobStatus.archived => JobStatus.saved,
   };
 }

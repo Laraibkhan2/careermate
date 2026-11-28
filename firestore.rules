@@ -1,0 +1,67 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+
+    // Profiles: anyone signed in can read, only the owner can write.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && me() == uid;
+    }
+
+    // Jobs: employers write their own jobs.
+    match /jobs/{jobId} {
+      allow read: if true; // job postings are public
+      allow create: if signedIn() && request.resource.data.postedBy == me();
+      allow update, delete: if signedIn() && resource.data.postedBy == me();
+    }
+
+    // Applications: id is jobId_seekerId, so one application per job.
+    match /applications/{appId} {
+      allow read: if signedIn()
+        && (resource.data.seekerId == me() || resource.data.employerId == me());
+      allow create: if signedIn()
+        && request.resource.data.seekerId == me()
+        && appId == request.resource.data.jobId + '_' + me();
+      // Employer: status + interview details. Seeker: only "I'll attend".
+      allow update: if signedIn() && (
+        resource.data.employerId == me()
+        || (resource.data.seekerId == me()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['interviewConfirmed', 'confirmedAt']))
+      );
+    }
+
+    // CVs, stored in pieces (works on the free Spark plan).
+    match /cvs/{cvId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerId == me();
+      allow delete: if signedIn() && resource.data.ownerId == me();
+
+      match /chunks/{chunkId} {
+        allow read: if signedIn();
+        allow create, delete: if signedIn()
+          && get(/databases/$(database)/documents/cvs/$(cvId)).data.ownerId == me();
+      }
+    }
+
+    // App settings such as the JSearch key: read-only for signed-in users,
+    // edited only in the Firebase console.
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // In-app alerts. "to" is a uid or "all" / "seekers" / "employers".
+    match /notifications/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn();
+      // Users may only add themselves to readBy.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy']);
+    }
+  }
+}

@@ -21,7 +21,8 @@ class JobService {
 
   // ---- Employer ----
 
-  static Future<void> postJob({
+  /// Returns the id of the new job.
+  static Future<String> postJob({
     required String title,
     required String company,
     required String location,
@@ -29,8 +30,8 @@ class JobService {
     required String description,
     required bool isRemote,
     required List<String> requiredSkills,
-  }) {
-    return _jobs.add({
+  }) async {
+    final ref = await _jobs.add({
       'title': title,
       'company': company,
       'location': location,
@@ -40,6 +41,30 @@ class JobService {
       'requiredSkills': requiredSkills,
       'postedBy': AuthService.currentUser!.uid,
       'postedAt': FieldValue.serverTimestamp(),
+    });
+    return ref.id;
+  }
+
+  /// Saves changes to a job the employer already posted.
+  static Future<void> updateJob(
+    String id, {
+    required String title,
+    required String company,
+    required String location,
+    required String type,
+    required String description,
+    required bool isRemote,
+    required List<String> requiredSkills,
+  }) {
+    return _jobs.doc(id).update({
+      'title': title,
+      'company': company,
+      'location': location,
+      'type': type,
+      'description': description,
+      'isRemote': isRemote,
+      'requiredSkills': requiredSkills,
+      'updatedAt': FieldValue.serverTimestamp(),
     });
   }
 

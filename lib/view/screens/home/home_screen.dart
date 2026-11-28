@@ -6,6 +6,9 @@ import '../../../controller/main_controller.dart';
 import '../../../controller/notifications_controller.dart';
 import '../../../controller/user_controller.dart';
 import '../../../model/job_model.dart';
+import '../../../model/application_model.dart';
+import '../../../utils/date_text.dart';
+import '../interview/interview_prep_screen.dart';
 import '../../../utils/app_colors.dart';
 import '../../components/app_card.dart';
 import '../../components/app_page.dart';
@@ -35,6 +38,8 @@ class HomeScreen extends StatelessWidget {
             if (jobs.isLoading)
               const LoadingView()
             else ...[
+              for (final app in jobs.upcomingInterviews.take(1))
+                _InterviewCard(app: app),
               if (best != null)
                 _BestMatchCard(job: best, percent: jobs.matchPercent(best))
               else
@@ -312,6 +317,57 @@ class _StatsRow extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Next interview, at the top of Home.
+class _InterviewCard extends StatelessWidget {
+  const _InterviewCard({required this.app});
+
+  final ApplicationModel app;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      onTap: () => InterviewPrepScreen.open(app),
+      color: AppColors.warningLight,
+      borderColor: AppColors.warning,
+      child: Row(
+        spacing: 12,
+        children: [
+          const Icon(Icons.event_available_rounded, color: AppColors.onWarningLight, size: 28),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  'Interview ${DateText.countdown(app.interviewAt!)}',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.onWarningLight,
+                  ),
+                ),
+                Text(
+                  '${app.jobTitle} at ${app.company} · ${DateText.full(app.interviewAt!)}',
+                  style: const TextStyle(fontSize: 13, color: AppColors.onWarningLight),
+                ),
+                Text(
+                  app.interviewConfirmed ? 'Tap to prepare' : 'Please confirm and prepare',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.onWarningLight,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.onWarningLight),
+        ],
+      ),
     );
   }
 }

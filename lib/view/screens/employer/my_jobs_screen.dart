@@ -9,6 +9,7 @@ import '../../components/app_page.dart';
 import '../../components/empty_state.dart';
 import '../../components/loading_view.dart';
 import '../../components/screen_header.dart';
+import 'employer_job_detail_screen.dart';
 
 class MyJobsScreen extends StatelessWidget {
   const MyJobsScreen({super.key});
@@ -18,10 +19,11 @@ class MyJobsScreen extends StatelessWidget {
     return GetBuilder<EmployerJobsController>(
       init: EmployerJobsController(), // reloads every time this tab opens
       builder: (c) => AppPage(
+        onRefresh: c.load,
         children: [
           const ScreenHeader(
             title: 'Your jobs',
-            subtitle: 'Jobs you have posted.',
+            subtitle: 'Tap a job to see, edit or delete it.',
           ),
           if (c.isLoading)
             const LoadingView()
@@ -33,7 +35,11 @@ class MyJobsScreen extends StatelessWidget {
             )
           else
             for (final job in c.jobs)
-              _PostedJobCard(job: job, onDelete: () => c.delete(job)),
+              _PostedJobCard(
+                job: job,
+                applicants: c.applicantsOf(job),
+                onDelete: () => c.delete(job),
+              ),
         ],
       ),
     );
@@ -41,9 +47,14 @@ class MyJobsScreen extends StatelessWidget {
 }
 
 class _PostedJobCard extends StatelessWidget {
-  const _PostedJobCard({required this.job, required this.onDelete});
+  const _PostedJobCard({
+    required this.job,
+    required this.applicants,
+    required this.onDelete,
+  });
 
   final JobModel job;
+  final int applicants;
   final VoidCallback onDelete;
 
   void _confirmDelete() {
@@ -52,7 +63,7 @@ class _PostedJobCard extends StatelessWidget {
         title: const Text('Delete job?'),
         content: Text('"${job.title}" will be removed for everyone.'),
         actions: [
-          TextButton(onPressed: Get.back, child: const Text('Cancel')),
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           TextButton(
             onPressed: () {
               Get.back();
@@ -68,6 +79,7 @@ class _PostedJobCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
+      onTap: () => EmployerJobDetailScreen.open(job),
       child: Row(
         children: [
           Expanded(
@@ -97,6 +109,14 @@ class _PostedJobCard extends StatelessWidget {
                     color: AppColors.textHint,
                   ),
                 ),
+                Text(
+                  applicants == 1 ? '1 applicant' : '$applicants applicants',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
               ],
             ),
           ),
@@ -105,6 +125,7 @@ class _PostedJobCard extends StatelessWidget {
             onPressed: _confirmDelete,
             icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
           ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
         ],
       ),
     );

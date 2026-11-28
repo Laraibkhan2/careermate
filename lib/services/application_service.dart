@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../model/application_model.dart';
 import '../model/job_model.dart';
 import 'auth_service.dart';
+import 'user_service.dart';
 
 /// Reads and writes the `applications` collection in Cloud Firestore.
 class ApplicationService {
@@ -19,6 +20,7 @@ class ApplicationService {
     required String name,
     required String email,
     required List<String> skills,
+    required SeekerDetails details,
   }) {
     final uid = AuthService.currentUser!.uid;
     return _apps.doc('${job.id}_$uid').set({
@@ -29,6 +31,13 @@ class ApplicationService {
       'seekerName': name,
       'seekerEmail': email,
       'seekerSkills': skills,
+      'seekerPhone': details.phone,
+      'seekerLocation': details.location,
+      'seekerHeadline': details.headline,
+      'seekerLinkedin': details.linkedin,
+      'seekerPortfolio': details.portfolio,
+      'cvId': details.cvId,
+      'cvName': details.cvName,
       'employerId': job.postedBy,
       'status': ApplicationStatus.applied.name,
       'appliedAt': FieldValue.serverTimestamp(),
@@ -55,6 +64,33 @@ class ApplicationService {
     return _apps.doc(id).update({
       'status': status.name,
       'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Employer: moves the application to Interview with the meeting details.
+  static Future<void> scheduleInterview(
+    String id, {
+    required DateTime at,
+    required String mode,
+    required String place,
+    required String note,
+  }) {
+    return _apps.doc(id).update({
+      'status': ApplicationStatus.interviewing.name,
+      'interviewAt': Timestamp.fromDate(at),
+      'interviewMode': mode,
+      'interviewPlace': place,
+      'interviewNote': note,
+      'interviewConfirmed': false,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Job seeker: "I'll attend". The rules let the seeker change only this.
+  static Future<void> confirmInterview(String id) {
+    return _apps.doc(id).update({
+      'interviewConfirmed': true,
+      'confirmedAt': FieldValue.serverTimestamp(),
     });
   }
 

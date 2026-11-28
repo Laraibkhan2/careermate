@@ -21,6 +21,12 @@ dependencies:
   http: ^1.6.0
   url_launcher: ^6.3.3
   webview_flutter: ^4.14.1
+  file_picker: ^13.4.1
+  open_filex: ^5.0.0
+  path_provider: ^2.1.6
+  syncfusion_flutter_pdfviewer: ^35.2.13
+  google_sign_in: ^7.2.0
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:

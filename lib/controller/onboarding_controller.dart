@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../model/onboarding_model.dart';
+import '../services/local_storage/app_prefs.dart';
 import '../view/screens/auth/login_screen.dart';
 
 class OnboardingController extends GetxController {
@@ -38,7 +39,7 @@ class OnboardingController extends GetxController {
   }
 
   void finish() {
-    // TODO: save "onboarding seen" in local_storage so it is shown only once.
+    AppPrefs.setOnboardingSeen(); // shown only once
     Get.offAll(() => const LoginScreen());
   }
 

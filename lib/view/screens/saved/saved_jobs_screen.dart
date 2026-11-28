@@ -9,7 +9,8 @@ import '../../components/app_page.dart';
 import '../../components/empty_state.dart';
 import '../../components/job_card.dart';
 import '../../components/screen_header.dart';
-import '../../components/segmented_tabs.dart';
+import '../interview/interview_prep_screen.dart';
+import '../../../utils/date_text.dart';
 
 class SavedJobsScreen extends StatelessWidget {
   const SavedJobsScreen({super.key});
@@ -28,10 +29,19 @@ class SavedJobsScreen extends StatelessWidget {
                 title: 'My jobs',
                 subtitle: 'Track every job you saved or applied to.',
               ),
-              SegmentedTabs(
-                labels: [for (final status in JobStatus.values) status.label],
-                selectedIndex: c.tab.index,
-                onChanged: (i) => c.setTab(JobStatus.values[i]),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    for (final status in JobStatus.values)
+                      ChoiceChip(
+                        label: Text('${status.label} (${jobs.countWithStatus(status)})'),
+                        selected: c.tab == status,
+                        onSelected: (_) => c.setTab(status),
+                      ),
+                  ],
+                ),
               ),
               if (list.isEmpty)
                 EmptyState(
@@ -63,7 +73,38 @@ class _JobActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Applied / interview / archived are set by the employer, not by the user.
+    final app = jobs.applicationFor(job);
+
+    // Interview invitation: date + button to the preparation screen.
+    if ((status == JobStatus.interviewing || status == JobStatus.hired) && app != null) {
+      final hired = status == JobStatus.hired;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: [
+          if (!hired && app.interviewAt != null)
+            Text(
+              'Interview: ${DateText.full(app.interviewAt!)} · ${app.interviewMode}'
+              '${app.interviewConfirmed ? '' : ' · please confirm'}',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: app.interviewConfirmed ? AppColors.textPrimary : AppColors.onWarningLight,
+              ),
+            ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.tonalIcon(
+              onPressed: () => InterviewPrepScreen.open(app),
+              icon: Icon(hired ? Icons.celebration_rounded : Icons.school_outlined, size: 18),
+              label: Text(hired ? 'See next steps' : 'Prepare for interview'),
+            ),
+          ),
+        ],
+      );
+    }
+
+    // Applied / archived are set by the employer, not by the user.
     if (status != JobStatus.saved) return const SizedBox.shrink();
 
     return Row(
@@ -76,8 +117,10 @@ class _JobActions extends StatelessWidget {
           child: const Text('Remove'),
         ),
         TextButton(
-          onPressed: () => jobs.apply(job),
-          child: Text(status.actionLabel),
+          onPressed: jobs.canApply(job) ? () => jobs.apply(job) : null,
+          child: Text(
+            jobs.canApply(job) ? status.actionLabel : 'Match too low',
+          ),
         ),
       ],
     );

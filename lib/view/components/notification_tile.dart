@@ -29,6 +29,11 @@ class NotificationTile extends StatelessWidget {
       AppColors.warningLight,
       AppColors.onWarningLight,
       ),
+      NotificationType.general => (
+      Icons.campaign_outlined,
+      AppColors.primaryLight,
+      AppColors.primary,
+      ),
     };
 
     return AppCard(

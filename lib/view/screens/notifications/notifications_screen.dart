@@ -33,10 +33,10 @@ class NotificationsScreen extends StatelessWidget {
             const EmptyState(
               icon: Icons.notifications_none_rounded,
               title: 'No alerts yet',
-              message: 'New matches and reminders will appear here.',
+              message: 'New jobs, application updates and news will appear here.',
             ),
-          _Group(title: 'Today', items: c.today, onTap: c.markRead),
-          _Group(title: 'Earlier', items: c.earlier, onTap: c.markRead),
+          _Group(title: 'Today', items: c.today, onTap: c.open),
+          _Group(title: 'Earlier', items: c.earlier, onTap: c.open),
         ],
       ),
     );

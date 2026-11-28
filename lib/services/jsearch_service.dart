@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
 
 import '../model/job_model.dart';
@@ -12,17 +13,30 @@ import '../utils/time_ago.dart';
 class JSearchService {
   JSearchService._();
 
-  /// The key is NOT stored in the code. Run the app with:
-  ///   flutter run --dart-define=JSEARCH_KEY=your_key
-  static const _apiKey = String.fromEnvironment('JSEARCH_KEY');
+  /// The key is NOT stored in the code. It is read from (first found wins):
+  ///   1. flutter run --dart-define=JSEARCH_KEY=your_key
+  ///   2. Firestore document config/app, field "jsearchKey"
+  ///      (works for every build, including the APK, with no run flags)
+  static const _defineKey = String.fromEnvironment('JSEARCH_KEY');
+  static String? _cachedKey;
+
+  static Future<String> _apiKey() async {
+    if (_defineKey.isNotEmpty) return _defineKey;
+    if (_cachedKey != null) return _cachedKey!;
+    final doc = await FirebaseFirestore.instance.doc('config/app').get();
+    final key = (doc.data()?['jsearchKey'] as String? ?? '').trim();
+    if (key.isNotEmpty) _cachedKey = key;
+    return key;
+  }
 
   /// [query] should hold a job title and a place, e.g. "flutter jobs in Karachi".
   static Future<List<JobModel>> search(
     String query, {
     String country = 'pk',
   }) async {
-    if (_apiKey.isEmpty) {
-      throw 'JSearch key missing. Run with --dart-define=JSEARCH_KEY=...';
+    final apiKey = await _apiKey();
+    if (apiKey.isEmpty) {
+      throw 'JSearch key missing. Add it in Firestore: config/app > jsearchKey.';
     }
 
     final uri = Uri.https('api.openwebninja.com', '/jsearch/search-v2', {
@@ -33,10 +47,14 @@ class JSearchService {
     });
 
     final response = await http
-        .get(uri, headers: {'x-api-key': _apiKey})
+        .get(uri, headers: {'x-api-key': apiKey})
         .timeout(const Duration(seconds: 20));
     if (response.statusCode != 200) {
-      throw 'JSearch error ${response.statusCode}';
+      throw switch (response.statusCode) {
+        401 || 403 => 'JSearch key is wrong or not subscribed (${response.statusCode}).',
+        429 => 'JSearch monthly limit reached. Try again next month or use a new key.',
+        _ => 'JSearch error ${response.statusCode}',
+      };
     }
 
     final body = jsonDecode(response.body) as Map<String, dynamic>;

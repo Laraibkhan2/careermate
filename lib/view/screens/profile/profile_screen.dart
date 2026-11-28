@@ -5,6 +5,7 @@ import '../../../controller/user_controller.dart';
 import '../../../utils/app_colors.dart';
 import '../../components/app_card.dart';
 import '../../components/app_page.dart';
+import '../../components/cv_card.dart';
 import '../../components/gradient_card.dart';
 import '../../components/profile_avatar.dart';
 import '../../components/screen_header.dart';
@@ -89,8 +90,39 @@ class ProfileScreen extends StatelessWidget {
                         backgroundColor: AppColors.onPrimary.withValues(alpha: 0.28),
                       ),
                     ),
+                    if (user.missingSteps.isNotEmpty)
+                      GestureDetector(
+                        onTap: () => Get.to(() => const EditProfileScreen()),
+                        child: Text(
+                          'Add: ${user.missingSteps.join(', ')}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.onPrimary.withValues(alpha: 0.9),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
+              ],
+            ),
+          ),
+          const CvCard(),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 10,
+              children: [
+                SectionHeader(
+                  title: 'Contact details',
+                  actionText: 'Edit',
+                  onAction: () => Get.to(() => const EditProfileScreen()),
+                ),
+                _InfoRow(Icons.work_outline_rounded, user.details.headline, 'Add a headline'),
+                _InfoRow(Icons.phone_outlined, user.details.phone, 'Add your phone number'),
+                _InfoRow(Icons.location_on_outlined, user.details.location, 'Add your city'),
+                _InfoRow(Icons.link_rounded, user.details.linkedin, 'Add your LinkedIn'),
+                if (user.details.portfolio.isNotEmpty)
+                  _InfoRow(Icons.public_rounded, user.details.portfolio, ''),
               ],
             ),
           ),
@@ -141,6 +173,36 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+/// One line of the contact card. Shows [placeholder] in grey when empty.
+class _InfoRow extends StatelessWidget {
+  const _InfoRow(this.icon, this.value, this.placeholder);
+
+  final IconData icon;
+  final String value;
+  final String placeholder;
+
+  @override
+  Widget build(BuildContext context) {
+    final empty = value.isEmpty;
+    return Row(
+      spacing: 10,
+      children: [
+        Icon(icon, size: 18, color: AppColors.textSecondary),
+        Expanded(
+          child: Text(
+            empty ? placeholder : value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              color: empty ? AppColors.textHint : AppColors.textPrimary,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -3,12 +3,14 @@ import 'package:get/get.dart';
 
 import '../../../controller/main_controller.dart';
 import '../../../utils/app_colors.dart';
+import '../notifications/notifications_screen.dart';
 import 'applicants_screen.dart';
 import 'employer_profile_screen.dart';
 import 'my_jobs_screen.dart';
 import 'post_job_screen.dart';
 
-/// Employer's version of MainScreen: My Jobs, Post Job and Profile tabs.
+/// Employer's version of MainScreen: My Jobs, Post Job, Applicants, Alerts
+/// and Profile tabs.
 class EmployerMainScreen extends StatelessWidget {
   const EmployerMainScreen({super.key});
 
@@ -16,6 +18,7 @@ class EmployerMainScreen extends StatelessWidget {
     MyJobsScreen(),
     PostJobScreen(),
     ApplicantsScreen(),
+    NotificationsScreen(),
     EmployerProfileScreen(),
   ];
 
@@ -65,6 +68,11 @@ class EmployerMainScreen extends StatelessWidget {
                       icon: Icon(Icons.people_outline_rounded),
                       selectedIcon: Icon(Icons.people_rounded),
                       label: 'Applicants',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.notifications_none_rounded),
+                      selectedIcon: Icon(Icons.notifications_rounded),
+                      label: 'Alerts',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.person_outline_rounded),

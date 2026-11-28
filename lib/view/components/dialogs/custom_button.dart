@@ -79,11 +79,10 @@ class CustomButton extends StatelessWidget {
                 color: foreground,
               ),
             )
-                : Text(
-              text,
+                : FittedBox(
               key: ValueKey(text),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              fit: BoxFit.scaleDown,
+              child: Text(text, maxLines: 1),
             ),
           ),
         ),

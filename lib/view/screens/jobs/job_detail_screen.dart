@@ -10,6 +10,7 @@ import '../../components/company_logo.dart';
 import '../../components/dialogs/custom_button.dart';
 import '../../components/match_ring.dart';
 import '../../components/tag_chip.dart';
+import '../interview/interview_prep_screen.dart';
 
 class JobDetailScreen extends StatelessWidget {
   const JobDetailScreen({super.key, required this.job});
@@ -27,6 +28,7 @@ class JobDetailScreen extends StatelessWidget {
         final missing = jobs.missingSkills(job);
         final status = jobs.statusOf(job);
         final isApplied = status != null && status != JobStatus.saved;
+        final canApply = jobs.canApply(job);
 
         return AppPage(
           title: 'Job details',
@@ -56,11 +58,15 @@ class JobDetailScreen extends StatelessWidget {
               Expanded(
                 flex: 3,
                 child: CustomButton(
-                  text: job.isExternal
-                      ? 'Apply on website'
-                      : (isApplied ? (status?.label ?? 'Applied') : 'Apply now'),
-                  color: isApplied ? AppColors.success : AppColors.primary,
-                  onPressed: isApplied
+                  text: isApplied
+                      ? (status?.label ?? 'Applied')
+                      : !canApply
+                          ? 'Match too low'
+                          : (job.isExternal ? 'Apply on website' : 'Apply now'),
+                  color: isApplied
+                      ? AppColors.success
+                      : (canApply ? AppColors.primary : AppColors.textHint),
+                  onPressed: (isApplied || !canApply)
                       ? null
                       : () => jobs.apply(job),
                 ),
@@ -135,6 +141,60 @@ class JobDetailScreen extends StatelessWidget {
                 ],
               ),
             ),
+            if (jobs.applicationFor(job) case final app?
+                when status == JobStatus.interviewing || status == JobStatus.hired)
+              AppCard(
+                onTap: () => InterviewPrepScreen.open(app),
+                color: AppColors.successLight,
+                borderColor: AppColors.success,
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    Icon(
+                      status == JobStatus.hired ? Icons.celebration_rounded : Icons.event_available_rounded,
+                      color: AppColors.onSuccessLight,
+                    ),
+                    Expanded(
+                      child: Text(
+                        status == JobStatus.hired
+                            ? 'You were selected! Tap to see next steps.'
+                            : 'You are invited to an interview. Tap for details and preparation.',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.onSuccessLight,
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, color: AppColors.onSuccessLight),
+                  ],
+                ),
+              ),
+            if (!isApplied && !canApply)
+              AppCard(
+                color: AppColors.warningLight,
+                borderColor: AppColors.warning,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 12,
+                  children: [
+                    const Icon(Icons.lock_outline_rounded, color: AppColors.onWarningLight),
+                    Expanded(
+                      child: Text(
+                        'You can apply when you match more than '
+                        '${JobsController.minMatchToApply}% of the skills. '
+                        'You match $percent% now. Learn the missing skills below '
+                        'and add them to your profile.',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: AppColors.onWarningLight,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
